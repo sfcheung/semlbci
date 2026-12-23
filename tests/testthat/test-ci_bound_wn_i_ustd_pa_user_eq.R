@@ -39,6 +39,73 @@ test_that("Check against precomputed answers", {
     expect_equal(out2u$bound, 0.5131228, tolerance = 1e-3)
   })
 
+test_that("Equality constraint before user-defined parameter", {
+    mod_before <-
+    "
+    m ~ a*x
+    y ~ b*m
+    a == b
+    ab := a*b
+    cd := a+b
+    "
+    mod_after <-
+    "
+    m ~ a*x
+    y ~ b*m
+    ab := a*b
+    cd := a+b
+    a == b
+    "
+    fit_before <- lavaan::sem(mod_before, simple_med, fixed.x = FALSE)
+    fit_after <- lavaan::sem(mod_after, simple_med, fixed.x = FALSE)
+    fn_before <- set_constraint(fit_before)
+    fn_after <- set_constraint(fit_after)
+    i_ab_before <- syntax_to_i("ab :=", fit_before)
+    i_ab_after <- syntax_to_i("ab :=", fit_after)
+    i_cd_before <- syntax_to_i("cd :=", fit_before)
+    i_cd_after <- syntax_to_i("cd :=", fit_after)
+    res_ab_l_before <- ci_bound_wn_i(i_ab_before,
+                                     5,
+                                     sem_out = fit_before,
+                                     f_constr = fn_before,
+                                     which = "lbound")
+    res_ab_l_after <- ci_bound_wn_i(i_ab_after,
+                                    5,
+                                    sem_out = fit_after,
+                                    f_constr = fn_after,
+                                    which = "lbound")
+    res_cd_u_before <- ci_bound_wn_i(i_cd_before,
+                                     5,
+                                     sem_out = fit_before,
+                                     f_constr = fn_before,
+                                     which = "ubound")
+    res_cd_u_after <- ci_bound_wn_i(i_cd_after,
+                                    5,
+                                    sem_out = fit_after,
+                                    f_constr = fn_after,
+                                    which = "ubound")
+    expect_equal(res_ab_l_before$diag$status, 0)
+    expect_equal(res_cd_u_before$diag$status, 0)
+    expect_equal(res_ab_l_before$bound,
+                 res_ab_l_after$bound,
+                 tolerance = 1e-6)
+    expect_equal(res_ab_l_before$diag$est_org,
+                 res_ab_l_after$diag$est_org,
+                 tolerance = 1e-6)
+    expect_equal(res_ab_l_before$diag$ci_org_limit,
+                 res_ab_l_after$diag$ci_org_limit,
+                 tolerance = 1e-6)
+    expect_equal(res_cd_u_before$bound,
+                 res_cd_u_after$bound,
+                 tolerance = 1e-6)
+    expect_equal(res_cd_u_before$diag$est_org,
+                 res_cd_u_after$diag$est_org,
+                 tolerance = 1e-6)
+    expect_equal(res_cd_u_before$diag$ci_org_limit,
+                 res_cd_u_after$diag$ci_org_limit,
+                 tolerance = 1e-6)
+  })
+
 skip("Run only if data changed")
 
 # Check the results

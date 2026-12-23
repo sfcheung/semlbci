@@ -302,7 +302,12 @@ ci_bound_wn_i <- function(i = NULL,
                                             level = ciperc,
                                             zstat = FALSE,
                                             fmi = FALSE,
-                                            rsquare = TRUE,
+                                            rsquare = FALSE,
+                                            remove.system.eq = FALSE,
+                                            remove.eq = FALSE,
+                                            remove.ineq = FALSE,
+                                            remove.def = FALSE,
+                                            remove.nonfree = FALSE,
                                             output = "data.frame")
         i_est <- p_est[i, "est"]
         i_org_ci_lower <- p_est[i, "ci.lower"]
